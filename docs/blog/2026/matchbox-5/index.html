@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matchbox 5: validation two to four times faster, HAPI FHIR 9 with the latest FHIR core libraries and new validation APIs &mdash; matchbox.health</title>
+<meta name="description" content="Matchbox 5.0.0 moves to Spring Boot 4, HAPI FHIR 9 and org.hl7.fhir.core 7. Validation is two to four times faster in our load tests (ch-elm: a median of 30–31 ms instead of 67–68 ms; 12 Swiss implementation guides: 6 ms instead of 20–22 ms), clients of the HL7 validator can call Matchbox directly, the Interoperability Test Bed (ITB) can validate with Matchbox as a preview, and the Docker image moves to ghcr.io/ahdis/matchbox.">
+<link rel="canonical" href="https://www.matchbox.health/blog/2026/matchbox-5/">
+<meta property="og:site_name" content="matchbox.health">
+<meta property="og:title" content="Matchbox 5: validation two to four times faster, HAPI FHIR 9 with the latest FHIR core libraries and new validation APIs &mdash; matchbox.health">
+<meta property="og:description" content="Matchbox 5.0.0 moves to Spring Boot 4, HAPI FHIR 9 and org.hl7.fhir.core 7. Validation is two to four times faster in our load tests (ch-elm: a median of 30–31 ms instead of 67–68 ms; 12 Swiss implementation guides: 6 ms instead of 20–22 ms), clients of the HL7 validator can call Matchbox directly, the Interoperability Test Bed (ITB) can validate with Matchbox as a preview, and the Docker image moves to ghcr.io/ahdis/matchbox.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://www.matchbox.health/blog/2026/matchbox-5/">
+<meta property="og:image" content="https://www.matchbox.health/assets/img/social-card.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The matchbox logo">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" type="application/atom+xml" title="matchbox.health blog" href="https://www.matchbox.health/blog/feed.xml">
+<meta property="article:published_time" content="2026-11-30">
+<meta property="article:tag" content="release">
+<meta property="article:tag" content="performance">
+<meta property="article:tag" content="validation">
+<meta property="article:tag" content="docker">
+<link rel="icon" href="../../../assets/img/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="../../../assets/img/feed-icon.png">
+<link rel="preload" as="font" type="font/woff2" href="../../../assets/fonts/poppins-400-latin.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="../../../assets/fonts/poppins-500-latin.woff2" crossorigin>
+<link rel="stylesheet" href="../../../assets/css/site.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to Content</a>
+  <header class="header">
+    <div class="header__inner">
+      <a class="header__logo" href="../../../" aria-label="matchbox.health home">
+        <img src="../../../assets/img/matchbox-logo.webp" width="725" height="306" alt="matchbox">
+      </a>
+      <button class="header__toggle" type="button" aria-expanded="false"
+              aria-controls="site-menu" aria-label="Open Menu">
+        <span class="header__toggle-icon" aria-hidden="true"></span>
+      </button>
+      <nav class="header__nav" aria-label="Main">
+        <ul>
+          <li><a href="https://www.ahdis.ch/en/home" target="_blank" rel="noopener">Get Help</a></li>
+          <li><a href="../../../blog/">Blog</a></li>
+          <li><a href="https://github.com/ahdis/matchbox" target="_blank" rel="noopener">GitHub</a></li>
+          <li><a href="https://test.ahdis.ch/matchboxv3/" target="_blank" rel="noopener">Test Server</a></li>
+          <li><a href="https://ahdis.github.io/matchbox/" target="_blank" rel="noopener">Documentation</a></li>
+          <li><a href="https://www.ahdis.ch/en/contact" target="_blank" rel="noopener">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <div class="menu" id="site-menu" hidden>
+    <nav class="menu__nav" aria-label="Main">
+      <ul>
+          <li><a href="https://www.ahdis.ch/en/home" target="_blank" rel="noopener">Get Help</a></li>
+          <li><a href="../../../blog/">Blog</a></li>
+          <li><a href="https://github.com/ahdis/matchbox" target="_blank" rel="noopener">GitHub</a></li>
+          <li><a href="https://test.ahdis.ch/matchboxv3/" target="_blank" rel="noopener">Test Server</a></li>
+          <li><a href="https://ahdis.github.io/matchbox/" target="_blank" rel="noopener">Documentation</a></li>
+          <li><a href="https://www.ahdis.ch/en/contact" target="_blank" rel="noopener">Contact</a></li>
+      </ul>
+    </nav>
+  </div>
+<main id="main">
+  <section class="section section--dark post-hero">
+    <div class="wrap post-hero__inner">
+      <div class="column">
+        <p class="post-hero__crumb"><a href="../../../blog/">Blog</a></p>
+        <h1 class="post-hero__title">Matchbox 5: validation two to four times faster, HAPI FHIR 9 with the latest FHIR core libraries and new validation APIs</h1>
+        <p class="post-hero__meta"><time datetime="2026-11-30">30 November 2026</time> &middot; Oliver Egger (<a href="https://github.com/oliveregger" target="_blank" rel="noopener">@oliveregger</a>)</p>
+        <ul class="tags" aria-label="Tags"><li class="tag tag--release">Matchbox 5.0.0</li><li class="tag">release</li><li class="tag">performance</li><li class="tag">validation</li><li class="tag">docker</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--white post">
+    <div class="wrap post__inner">
+      <article class="column article">
+<p><a href="https://github.com/ahdis/matchbox/releases/tag/v5.0.0" target="_blank" rel="noopener">Matchbox 5.0.0</a> is the first major release since 4.0. It updates the whole platform under the HL7® FHIR® validator. The short version:</p>
+<ul>
+<li><strong>Validation is two to four times faster</strong> in our load tests: about 2.2× for ch-elm, and three to four times for small resources of other Swiss implementation guides.</li>
+<li><strong>New platform</strong>: Spring Boot 4, HAPI FHIR 9 and the latest FHIR core libraries (<code>org.hl7.fhir.core</code> 7), on Tomcat instead of Undertow.</li>
+<li><strong>Security</strong>: fixed vulnerabilities in Spring, Tomcat, Guava and the base image, and a Software Bill of Materials (SBOM) for the server, the Docker image and <code>matchbox-engine</code>.</li>
+<li><strong>New APIs</strong>: Matchbox offers the validation API of the HL7 validator, and, as a preview, the Interoperability Test Bed (ITB) can validate with Matchbox over REST.</li>
+<li><strong>New registry</strong>: the Docker image is now <code>ghcr.io/ahdis/matchbox</code>.</li>
+</ul>
+<h2 id="what-changes-for-you">What changes for you</h2>
+<p>If you run the Docker image, coming from Matchbox 4.1:</p>
+<ul>
+<li><strong>Change the registry of the image.</strong> The images are published to the GitHub container registry only: <code>ghcr.io/ahdis/matchbox</code> instead of <code>europe-west6-docker.pkg.dev/ahdis-ch/ahdis/matchbox</code> (<a href="https://github.com/ahdis/matchbox/issues/659" target="_blank" rel="noopener">#659</a>). Change it in your <code>docker run</code> commands, docker-compose files, Kubernetes manifests and the <code>FROM</code> line of your own images. The Google Artifact Registry keeps the images up to 4.1.21.</li>
+<li><strong>Remove the <code>server.undertow.*</code> settings.</strong> Matchbox runs on Tomcat, because Spring Boot 4 no longer supports Undertow. Matchbox doesn't limit the size of a request anymore: set the limit in your reverse proxy.</li>
+<li><strong>Migrate the database if you keep it.</strong> HAPI FHIR goes from 8.12.1 to 9.0.0, and its schema changes. With a database inside the container (the default) there is nothing to do. With a volume or PostgreSQL, run the <code>migrate-database</code> command of the HAPI FHIR CLI 9.0.0 before you start the new version.</li>
+<li><strong>Compare your validation results.</strong> <code>org.hl7.fhir.core</code> goes from 6.10.4 to <a href="https://github.com/hapifhir/org.hl7.fhir.core/releases/tag/7.0.8" target="_blank" rel="noopener">7.0.8</a>, with new checks and changes in the terminology handling (see below). Validate your reference resources with both versions before you switch production.</li>
+</ul>
+<div class="code"><span class="code__lang">bash</span><pre><code>docker<span class="w"> </span>pull<span class="w"> </span>ghcr.io/ahdis/matchbox:v5.0.0
+</code></pre></div>
+<p>If you use <code>matchbox-engine</code> in your own Java application:</p>
+<ul>
+<li>The API of <code>MatchboxEngine</code> uses the R6 model of <code>org.hl7.fhir.core</code> 7 (<code>org.hl7.fhir.model.core</code>) instead of <code>org.hl7.fhir.r5.model</code>. There are overloads for the HAPI R5 model, and <code>R6Model</code> converts between the two.</li>
+<li><code>createSnapshot</code> adds the snapshot to the StructureDefinition it is given instead of returning a new instance.</li>
+<li><code>useTxCacheFolder(folder)</code> and <code>disableTxCache()</code> replace <code>initTxCache(folder)</code>, which is deprecated.</li>
+<li><code>matchbox-engine</code> 5.0.0 is on Maven Central, built with HAPI FHIR 9.0.0.</li>
+</ul>
+<p>The <a href="https://ahdis.github.io/matchbox/how-to/upgrade-matchbox/" target="_blank" rel="noopener">upgrade guide</a> has the steps in detail, including the schema migration and how to compare validation results.</p>
+<h2 id="validation-two-to-four-times-faster">Validation two to four times faster</h2>
+<p>In the ch-elm load test (8,000 validations of a lab report with ch-elm 1.15.6, 4 threads, two runs per version on the same machine), Matchbox 5.0.0 validates about 2.2× faster than 4.1.21, with the same OperationOutcome and no failed requests.</p>
+<div class="table-scroll">
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Matchbox 4.1.21</th>
+<th>Matchbox 5.0.0</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Validation, median / p95</td>
+<td>67–68 / 78–80 ms</td>
+<td>30–31 / 46–49 ms</td>
+</tr>
+<tr>
+<td>Load test duration</td>
+<td>2.5 min</td>
+<td>1.3–1.4 min</td>
+</tr>
+<tr>
+<td>Single thread (2,000 validations), median / p95</td>
+<td>47 / 51 ms</td>
+<td>28 / 30 ms</td>
+</tr>
+<tr>
+<td>Server ready after</td>
+<td>19–21 s</td>
+<td>17–18 s</td>
+</tr>
+<tr>
+<td>Live heap after the test</td>
+<td>664 MiB</td>
+<td>746–749 MiB</td>
+</tr>
+<tr>
+<td>Container memory after the test</td>
+<td>3.0–3.1 GiB</td>
+<td>3.3–3.4 GiB</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>In this test, 5.0.0 keeps about 85 MiB more live heap than 4.1.21.</p>
+<p>The invariants of ch-elm resolve ConceptMaps with <code>resolve()</code>, 14 times per validation. Matchbox converted the resource for every call, which took 45% of the CPU time. Each engine now keeps the last 100 resources it converted (<code>matchbox.fhir.context.fetchCacheSize</code>, <code>0</code> to keep none). The suppressed warning patterns are also compiled once, and the OID registry is loaded once instead of for every validation.</p>
+<h3 id="several-implementation-guides">Several implementation guides</h3>
+<p>The gain isn't limited to ch-elm. A second test starts a server with 12 Swiss implementation guides, lets 4 parallel threads create their engines and then validates examples of each (400 validations, two runs per version):</p>
+<div class="table-scroll">
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Matchbox 4.1.21</th>
+<th>Matchbox 5.0.0</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Validation once the engines exist, median / p95</td>
+<td>20–22 / 34–39 ms</td>
+<td>6 / 13 ms</td>
+</tr>
+<tr>
+<td>ch-core practitioner, 4 parallel clients, median</td>
+<td>11–15 ms</td>
+<td>2.5 ms</td>
+</tr>
+<tr>
+<td>Creating the 12 engines, total</td>
+<td>24–25 s</td>
+<td>19–22 s</td>
+</tr>
+<tr>
+<td>Slowest engine (ch-atc)</td>
+<td>6.6–7.3 s</td>
+<td>5.0–5.9 s</td>
+</tr>
+<tr>
+<td>Server ready after</td>
+<td>15 s</td>
+<td>12.5 s</td>
+</tr>
+<tr>
+<td>Live heap after the test</td>
+<td>1.32–1.38 GB</td>
+<td>1.33–1.34 GB</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Here validation is three to four times faster, the engines are created faster, and the live heap is the same.</p>
+<h2 id="the-platform-spring-boot-4-hapi-fhir-9-and-the-latest-fhir-core-libraries">The platform: Spring Boot 4, HAPI FHIR 9 and the latest FHIR core libraries</h2>
+<ul>
+<li><strong>Spring Boot 4.0.9</strong> and Spring Framework 7.0.10, with Hibernate ORM 7.2, Jakarta EE 11 and Jackson 3.</li>
+<li><strong>HAPI FHIR 9.0.0</strong> from Maven Central.</li>
+<li><strong><code>org.hl7.fhir.core</code> 7.0.8</strong>, the latest FHIR core libraries: the validator, the FHIR mapping language and the worker context are based on the versionless R6 modules instead of <code>org.hl7.fhir.r5</code>.</li>
+<li><strong>Bundled packages</strong>: <code>hl7.terminology</code> 7.5.0 and <code>hl7.fhir.uv.extensions</code> 5.4.1.</li>
+</ul>
+<p>The new core brings checks that can change your results, for example:</p>
+<ul>
+<li>Observations that don't fit the properties of their LOINC code (units, time aspect, scale).</li>
+<li>SNOMED CT codes that don't fit where they are used, e.g. an error for a medication code that isn't a medication.</li>
+<li>A coding without a version for a code system with <code>versionNeeded</code>, and an empty JSON array of a primitive element.</li>
+<li>A value set that lists codes which a complete code system doesn't have is reported as not valid (since 7.0.7). Matchbox doesn't apply this to <code>urn:ietf:rfc:3986</code>, where every URI is a code, as in the IHE format codes.</li>
+</ul>
+<p>On the terminology side, an unknown code system is asked for once per run, <code>$subsumes</code> answers are cached, and the validator recovers when the terminology server lost its cache.</p>
+<h2 id="security">Security</h2>
+<ul>
+<li><strong>Spring</strong>: 4.0.9 fixes <code>spring-webmvc</code> CVE-2026-47884.</li>
+<li><strong>Tomcat 11.0.27</strong> fixes the authentication and security constraint bypasses CVE-2026-65182, CVE-2026-65905 and CVE-2026-68525.</li>
+<li><strong>Guava 33.7.2</strong> fixes CVE-2026-102554. <code>graphql-java</code>, which shades an older Guava, is excluded: GraphQL isn't enabled in Matchbox. (<a href="https://github.com/ahdis/matchbox/pull/669" target="_blank" rel="noopener">#669</a>)</li>
+<li><strong>Docker image</strong>: the base image is the latest Java 25 JRE, with the mitigation of CVE-2026-114938 (&quot;Java4Shell&quot;), the fix of CVE-2026-109518 in <code>apt</code> and the fix of <a href="https://nvd.nist.gov/vuln/detail/cve-2025-6020" target="_blank" rel="noopener">CVE-2025-6020</a> in <code>libpam</code>.</li>
+<li><strong>OpenTelemetry 1.68.0</strong> fixes CVE-2026-118259 (quadratic CPU consumption when parsing the W3C <code>tracestate</code> header).</li>
+<li><strong>SBOM</strong>: the server provides its Software Bill of Materials (CycloneDX) at <code>/actuator/sbom/application</code>. It is also attached to the GitHub release, the Docker images have an SBOM attestation, and <code>matchbox-engine</code> is published with its SBOM.</li>
+</ul>
+<h2 id="itb-services-preview">ITB services (preview)</h2>
+<p>The <a href="https://interoperable-europe.ec.europa.eu/collection/itb" target="_blank" rel="noopener">Interoperability Test Bed</a> (ITB) of the European Commission can call Matchbox directly (ITB 1.30.0 or later, with <code>handlerApiType=&quot;REST&quot;</code>). This is a preview functionality: we are doing the first demonstrations with it, and the services can still change.</p>
+<div class="table-scroll">
+<table>
+<thead>
+<tr>
+<th>Service</th>
+<th>Root</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>FHIRValidator</code></td>
+<td><code>[server]/itb/fhir</code></td>
+<td>Validates a FHIR resource and returns a TAR report</td>
+</tr>
+<tr>
+<td><code>FHIRPathProcessor</code></td>
+<td><code>[server]/itb/fhirPath</code></td>
+<td>Evaluates a FHIRPath expression on a resource</td>
+</tr>
+<tr>
+<td><code>IGManager</code></td>
+<td><code>[server]/itb/igManager</code></td>
+<td>Confirms an installed package, or installs it</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>The services follow the contract of the ITB services of the HL7 validator (<a href="https://github.com/hapifhir/org.hl7.fhir.core/pull/2615" target="_blank" rel="noopener">hapifhir/org.hl7.fhir.core#2615</a>), so test suites written for it, such as the EU Health Data API tests, can call Matchbox (<a href="https://github.com/ahdis/matchbox/issues/589" target="_blank" rel="noopener">#589</a>, <a href="https://github.com/ahdis/matchbox/issues/681" target="_blank" rel="noopener">#681</a>). There is one deviation: an invalid request, such as a missing required input, is answered with HTTP 200 and a <code>FAILURE</code> report that says what is wrong, because ITB only keeps the status code of an answer that is not 2xx.</p>
+<p>We showed this setup in the FHIR testing tutorial at the HL7 Europe Working Group Meeting in Málaga, described in the ahdis blog: <a href="https://www.ahdis.ch/en/blog/2026/fhir-testing-tutorial" target="_blank" rel="noopener">FHIR testing tutorial</a>. A separate article on the ITB integration will follow; until then, see <a href="https://ahdis.github.io/matchbox/how-to/integrate-itb/" target="_blank" rel="noopener">Integrate with ITB</a>.</p>
+<h2 id="the-validation-api-of-the-hl7-validator">The validation API of the HL7 validator</h2>
+<p>Matchbox also answers <code>POST [server]/core/validate</code>, with the <code>ValidationRequest</code> and <code>ValidationResponse</code> of <code>org.hl7.fhir.core</code>, as validator.fhir.org does. A client of the HL7 validator can use Matchbox with only the address changed (<a href="https://github.com/ahdis/matchbox/issues/702" target="_blank" rel="noopener">#702</a>). The requests and answers are described in the <a href="https://ahdis.github.io/matchbox/reference/core-api/" target="_blank" rel="noopener">HL7 validator API reference</a>.</p>
+<p><code>$validate</code>, the Gazelle API, the ITB API and this API now share one validation service: they select the profile, get the engine, validate and report in the same way. Two things follow from this:</p>
+<ul>
+<li><strong>Implementation guides on demand</strong>: an implementation guide given with the <code>ig</code> parameter (<code>id#version</code>) that isn't installed is installed from the package registry before the validation, unless the server is read-only (<code>httpReadOnly</code>). If it cannot be installed, the request gets an error instead of a validation without it.</li>
+<li><strong>Statistics and metrics</strong>: the validations of the Gazelle API and the ITB API are saved in the validation statistics too, and the reported duration is the duration of the validation, without the time to create the engine.</li>
+</ul>
+<h2 id="thanks">Thanks</h2>
+<p>Matchbox builds on the FHIR core libraries (<a href="https://github.com/hapifhir/org.hl7.fhir.core" target="_blank" rel="noopener">org.hl7.fhir.core</a>) and on <a href="https://github.com/hapifhir/hapi-fhir" target="_blank" rel="noopener">HAPI FHIR</a>. A big thank you to everyone who contributes to these two projects, and to everyone who gives feedback on <a href="https://github.com/ahdis/matchbox" target="_blank" rel="noopener">Matchbox</a>, reports issues and sends pull requests.</p>
+<h2 id="links">Links</h2>
+<ul>
+<li><a href="https://ahdis.github.io/matchbox/changelog/" target="_blank" rel="noopener">Changelog</a></li>
+<li><a href="https://github.com/ahdis/matchbox/releases/tag/v5.0.0" target="_blank" rel="noopener">Release 5.0.0</a></li>
+<li><a href="https://ahdis.github.io/matchbox/how-to/integrate-itb/" target="_blank" rel="noopener">Integrate with ITB</a></li>
+<li><a href="https://ahdis.github.io/matchbox/how-to/upgrade-matchbox/" target="_blank" rel="noopener">Upgrade guide</a></li>
+<li><a href="https://github.com/ahdis/matchbox/blob/main/jmeter/claude-jmeter-check.md" target="_blank" rel="noopener">Load test runbook and results</a></li>
+</ul>
+      </article>
+      <p class="column post__back"><a class="button" href="../../../blog/">All posts</a></p>
+    </div>
+  </section>
+</main>
+  <footer class="footer">
+    <div class="footer__grid">
+      <div class="footer__brand">
+        <div class="block footer__logo-block">
+          <a class="footer__logo" href="https://ahdis.ch/en/" target="_blank" rel="noopener">
+            <img src="../../../assets/img/ahdis-logo.webp" width="1004" height="295" alt="ahdis ag">
+          </a>
+        </div>
+        <div class="block">
+          <address class="footer__address">
+            ahdis ag<br>c/o Impact Hub Z&uuml;rich<br>Sihlquai 131<br>8005 Z&uuml;rich<br>Switzerland
+          </address>
+        </div>
+        <div class="block">
+          <nav class="footer__social" aria-label="ahdis on other services">
+            <a href="mailto:info@ahdis.ch" aria-label="Email ahdis"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 4h20v16H2V4zm10 7L3.5 5.5v.2L12 12l8.5-6.3v-.2L12 11z"/></svg></a>
+            <a href="https://x.com/oliveregger" aria-label="ahdis on X" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18.9 2H22l-7 8 8.2 12h-6.4l-5-7.3-5.8 7.3H2.9l7.5-8.6L2.5 2H9l4.6 6.7L18.9 2zm-1.1 18h1.8L7.3 3.8H5.4L17.8 20z"/></svg></a>
+            <a href="https://www.linkedin.com/company/ahdis-ag/" aria-label="ahdis on LinkedIn" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3V9zm7 0h3.8v1.7h.05c.53-1 1.83-2.05 3.75-2.05C21.6 8.65 23 10.9 23 14.3V21h-4v-6c0-1.5-.03-3.4-2.1-3.4-2.1 0-2.4 1.6-2.4 3.3V21h-4V9z"/></svg></a>
+            <a href="https://www.youtube.com/@ahdis-ch" aria-label="ahdis on YouTube" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M23 12s0-3.6-.46-5.33a2.77 2.77 0 0 0-1.95-1.96C18.86 4.25 12 4.25 12 4.25s-6.86 0-8.59.46A2.77 2.77 0 0 0 1.46 6.67C1 8.4 1 12 1 12s0 3.6.46 5.33c.26.95 1 1.7 1.95 1.96 1.73.46 8.59.46 8.59.46s6.86 0 8.59-.46a2.77 2.77 0 0 0 1.95-1.96C23 15.6 23 12 23 12zM9.75 15.27V8.73L15.5 12l-5.75 3.27z"/></svg></a>
+            <a href="https://github.com/ahdis" aria-label="ahdis on GitHub" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 .5A11.5 11.5 0 0 0 .5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.54-3.88-1.54-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.5 3.17-1.18 3.17-1.18.63 1.59.23 2.76.12 3.05.74.81 1.18 1.84 1.18 3.1 0 4.43-2.69 5.4-5.25 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12 11.5 11.5 0 0 0 12 .5z"/></svg></a>
+            <a href="https://www.ahdis.ch/en/home" aria-label="ahdis website" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.9 6h-2.95a15.6 15.6 0 0 0-1.38-3.56A8.03 8.03 0 0 1 18.9 8zM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96zM4.26 14A8.06 8.06 0 0 1 4 12c0-.69.1-1.36.26-2h3.38a16.6 16.6 0 0 0 0 4H4.26zm.84 2h2.95c.33 1.27.8 2.47 1.38 3.56A7.99 7.99 0 0 1 5.1 16zm2.95-8H5.1a7.99 7.99 0 0 1 4.33-3.56A15.6 15.6 0 0 0 8.05 8zM12 19.96A13.9 13.9 0 0 1 10.09 16h3.82A13.9 13.9 0 0 1 12 19.96zM14.34 14H9.66a14.7 14.7 0 0 1 0-4h4.68a14.7 14.7 0 0 1 0 4zm.23 5.56c.58-1.09 1.05-2.29 1.38-3.56h2.95a7.99 7.99 0 0 1-4.33 3.56zM16.36 14a16.6 16.6 0 0 0 0-4h3.38c.17.64.26 1.31.26 2 0 .69-.1 1.36-.26 2h-3.38z"/></svg></a>
+          </nav>
+        </div>
+        <div class="block">
+          <p class="footer__copy">&copy; ahdis ag</p>
+        </div>
+      </div>
+      <nav class="footer__links" aria-label="Footer">
+        <ul>
+          <li><a href="https://www.ahdis.ch/en/home" target="_blank" rel="noopener">Commercial Support</a></li>
+          <li><a href="https://www.ahdis.ch/en/home" target="_blank" rel="noopener">Get Help</a></li>
+          <li><a href="../../../blog/">Blog</a></li>
+          <li><a href="https://github.com/ahdis/matchbox" target="_blank" rel="noopener">GitHub</a></li>
+        </ul>
+        <ul>
+          <li><a href="https://test.ahdis.ch/matchboxv3/" target="_blank" rel="noopener">Test Server</a></li>
+          <li><a href="https://ahdis.github.io/matchbox/" target="_blank" rel="noopener">Documentation</a></li>
+          <li><a href="https://www.ahdis.ch/en/contact" target="_blank" rel="noopener">Contact</a></li>
+          <li><a href="../../../privacy-policy/">Privacy Policy</a></li>
+        </ul>
+      </nav>
+    </div>
+  </footer>
+
+  <div class="consent" role="region" aria-label="Cookie notice" hidden>
+    <p>We use Google Analytics to understand how this site is used. Analytics
+       cookies are only set if you agree. See our
+       <a href="../../../privacy-policy/">Privacy Policy</a>.</p>
+    <div class="consent__actions">
+      <button type="button" class="consent__accept">Accept</button>
+      <button type="button" class="consent__deny">Decline</button>
+    </div>
+  </div>
+<script src="../../../assets/js/site.js" defer></script>
+</body>
+</html>
