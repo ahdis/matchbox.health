@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matchbox 5: validation two to four times faster, HAPI FHIR 9 with the latest FHIR core libraries and new validation APIs &mdash; matchbox.health</title>
-<meta name="description" content="Matchbox 5.0.0 moves to Spring Boot 4, HAPI FHIR 9 and org.hl7.fhir.core 7. Validation is two to four times faster in our load tests (ch-elm: a median of 30–31 ms instead of 67–68 ms; 12 Swiss implementation guides: 6 ms instead of 20–22 ms), clients of the HL7 validator can call Matchbox directly, the Interoperability Test Bed (ITB) can validate with Matchbox as a preview, and the Docker image moves to ghcr.io/ahdis/matchbox. What changes for you and what to check when you upgrade from 4.1.">
+<meta name="description" content="Matchbox 5.0.0 moves to Spring Boot 4, HAPI FHIR 9 and org.hl7.fhir.core 7. Validation is two to four times faster in our load tests (ch-elm: a median of 30–31 ms instead of 67–68 ms; 12 Swiss implementation guides: 6 ms instead of 20–22 ms), clients of the HL7 validator can call Matchbox directly, the Interoperability Test Bed (ITB) can validate with Matchbox as a preview, and the Docker image moves to ghcr.io/ahdis/matchbox.">
 <link rel="canonical" href="https://www.matchbox.health/blog/2026/matchbox-5/">
 <meta property="og:site_name" content="matchbox.health">
 <meta property="og:title" content="Matchbox 5: validation two to four times faster, HAPI FHIR 9 with the latest FHIR core libraries and new validation APIs &mdash; matchbox.health">
-<meta property="og:description" content="Matchbox 5.0.0 moves to Spring Boot 4, HAPI FHIR 9 and org.hl7.fhir.core 7. Validation is two to four times faster in our load tests (ch-elm: a median of 30–31 ms instead of 67–68 ms; 12 Swiss implementation guides: 6 ms instead of 20–22 ms), clients of the HL7 validator can call Matchbox directly, the Interoperability Test Bed (ITB) can validate with Matchbox as a preview, and the Docker image moves to ghcr.io/ahdis/matchbox. What changes for you and what to check when you upgrade from 4.1.">
+<meta property="og:description" content="Matchbox 5.0.0 moves to Spring Boot 4, HAPI FHIR 9 and org.hl7.fhir.core 7. Validation is two to four times faster in our load tests (ch-elm: a median of 30–31 ms instead of 67–68 ms; 12 Swiss implementation guides: 6 ms instead of 20–22 ms), clients of the HL7 validator can call Matchbox directly, the Interoperability Test Bed (ITB) can validate with Matchbox as a preview, and the Docker image moves to ghcr.io/ahdis/matchbox.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://www.matchbox.health/blog/2026/matchbox-5/">
 <meta property="og:image" content="https://www.matchbox.health/assets/img/social-card.png">
@@ -80,7 +80,7 @@
   <section class="section section--white post">
     <div class="wrap post__inner">
       <article class="column article">
-<p><a href="https://github.com/ahdis/matchbox/releases/tag/v5.0.0" target="_blank" rel="noopener">Matchbox 5.0.0</a> is the first major release since 4.0. It updates the whole platform under the validator. The short version:</p>
+<p><a href="https://github.com/ahdis/matchbox/releases/tag/v5.0.0" target="_blank" rel="noopener">Matchbox 5.0.0</a> is the first major release since 4.0. It updates the whole platform under the HL7® FHIR® validator. The short version:</p>
 <ul>
 <li><strong>Validation is two to four times faster</strong> in our load tests: about 2.2× for ch-elm, and three to four times for small resources of other Swiss implementation guides.</li>
 <li><strong>New platform</strong>: Spring Boot 4, HAPI FHIR 9 and the latest FHIR core libraries (<code>org.hl7.fhir.core</code> 7), on Tomcat instead of Undertow.</li>
@@ -219,7 +219,7 @@
 <li><strong>Spring</strong>: 4.0.9 fixes <code>spring-webmvc</code> CVE-2026-47884.</li>
 <li><strong>Tomcat 11.0.27</strong> fixes the authentication and security constraint bypasses CVE-2026-65182, CVE-2026-65905 and CVE-2026-68525.</li>
 <li><strong>Guava 33.7.2</strong> fixes CVE-2026-102554. <code>graphql-java</code>, which shades an older Guava, is excluded: GraphQL isn't enabled in Matchbox. (<a href="https://github.com/ahdis/matchbox/pull/669" target="_blank" rel="noopener">#669</a>)</li>
-<li><strong>Docker image</strong>: the base image is the latest Java 25 JRE, with the mitigation of CVE-2026-114938 (&quot;Java4Shell&quot;) the fix of CVE-2026-109518 in <code>apt</code> and the fix of <a href="https://nvd.nist.gov/vuln/detail/cve-2025-6020" target="_blank" rel="noopener">CVE-2025-6020</a> in <code>libpam</code>.</li>
+<li><strong>Docker image</strong>: the base image is the latest Java 25 JRE, with the mitigation of CVE-2026-114938 (&quot;Java4Shell&quot;), the fix of CVE-2026-109518 in <code>apt</code> and the fix of <a href="https://nvd.nist.gov/vuln/detail/cve-2025-6020" target="_blank" rel="noopener">CVE-2025-6020</a> in <code>libpam</code>.</li>
 <li><strong>OpenTelemetry 1.68.0</strong> fixes CVE-2026-118259 (quadratic CPU consumption when parsing the W3C <code>tracestate</code> header).</li>
 <li><strong>SBOM</strong>: the server provides its Software Bill of Materials (CycloneDX) at <code>/actuator/sbom/application</code>. It is also attached to the GitHub release, the Docker images have an SBOM attestation, and <code>matchbox-engine</code> is published with its SBOM.</li>
 </ul>
