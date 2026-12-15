@@ -11,7 +11,83 @@
   <webfeeds:icon>https://www.matchbox.health/assets/img/feed-icon.png</webfeeds:icon>
   <webfeeds:cover image="https://www.matchbox.health/assets/img/social-card.png"/>
   <webfeeds:accentColor>3d5c73</webfeeds:accentColor>
-  <updated>2026-11-30T00:00:00Z</updated>
+  <updated>2026-12-15T00:00:00Z</updated>
+  <entry>
+    <title>Five EHDS guides, one validator: running Matchbox at the Nordic Hackathon 2026</title>
+    <link rel="alternate" type="text/html" href="https://www.matchbox.health/blog/2026/matchbox-nordic-hackathon/"/>
+    <id>https://www.matchbox.health/blog/2026/matchbox-nordic-hackathon/</id>
+    <published>2026-12-15T00:00:00Z</published>
+    <updated>2026-12-15T00:00:00Z</updated>
+    <author><name>Vadim Peretokin</name></author>
+    <summary>At the Nordic Hackathon 2026 in Stockholm, Provbana used Matchbox to validate submissions against all five EHDS priority category guides plus the Swedish base profiles, with a live leaderboard scoring the teams. In this guest article, Vadim Peretokin describes how it was set up, what the validator caught in the guides themselves and what he would do differently.</summary>
+    <content type="html">&lt;p&gt;&lt;em&gt;Guest article by &lt;a href=&quot;https://vadimperetok.in/&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;Vadim Peretokin&lt;/a&gt;, software architect specialising in healthcare informatics&lt;/em&gt;&lt;/p&gt;
+&lt;p&gt;At the &lt;a href=&quot;https://nordichackathon2026.blogs.dsv.su.se/&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;Nordic Hackathon 2026&lt;/a&gt; in Stockholm, organised by Stockholm University and Karolinska Institutet and supported by Health Data Sweden, I ran the European Health Data Space (EHDS) track and built &lt;a href=&quot;https://github.com/vadi2/Provbana&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;Provbana&lt;/a&gt;, a gamified HL7® FHIR® hackathon platform for the event. Teams registered and submitted EHDS FHIR document bundles, Matchbox validated them live, and a leaderboard kept score. Submitting a bundle returned a verdict in seconds, and each company&#x27;s best document was published so the other teams could fetch it, load it into their own system and see how the data came across.&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://www.matchbox.health/assets/img/blog/2026/matchbox-nordic-hackathon/01-leaderboard.png&quot; alt=&quot;The Provbana leaderboard, here with demo data&quot; loading=&quot;lazy&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;em&gt;The leaderboard, shown here with demo data. A valid European Patient Summary scores points for each section and resource it carries, and documents in the other EHDS categories show up as bonus badges.&lt;/em&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src=&quot;https://www.matchbox.health/assets/img/blog/2026/matchbox-nordic-hackathon/02-submit.png&quot; alt=&quot;A submission that is not valid yet&quot; loading=&quot;lazy&quot; /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;em&gt;What a team sees after submitting: Matchbox&#x27;s findings grouped by message, with the profiles that raised them and a link to the line in the bundle.&lt;/em&gt;&lt;/p&gt;
+&lt;h2 id=&quot;did-the-game-work&quot;&gt;Did the game work?&lt;/h2&gt;
+&lt;p&gt;Twelve teams took part, and eleven of them got a valid European Patient Summary onto the board over 143 submissions in three days. The scoring rewarded each section and resource a document carried, so teams kept going after their first valid bundle, and six of them also submitted a Hospital Discharge Report or a Laboratory Report for the bonus. One team had its submissions scheduled to go in the moment the board opened, at 4 in the morning Stockholm time, and finished the event in first place. Some teams iterated a lot - one went through 40 submissions on the way to a valid document - which is exactly the loop a live validator is meant to shorten. The final results are available online as a read-only &lt;a href=&quot;https://hackathon2026.vadimperetok.in/&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;archive&lt;/a&gt;.&lt;/p&gt;
+&lt;h2 id=&quot;loading-five-ehds-guides-together&quot;&gt;Loading five EHDS guides together&lt;/h2&gt;
+&lt;p&gt;Matchbox loaded all five EHDS priority category guides together with the Swedish national base profiles:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;European Patient Summary - &lt;code&gt;hl7.fhir.eu.eps&lt;/code&gt; &lt;code&gt;1.0.0-ballot&lt;/code&gt;&lt;/li&gt;
+&lt;li&gt;Laboratory Report - &lt;code&gt;hl7.fhir.eu.laboratory&lt;/code&gt; &lt;code&gt;2.1.0&lt;/code&gt;&lt;/li&gt;
+&lt;li&gt;Medication Prescription and Dispense - &lt;code&gt;hl7.fhir.eu.mpd&lt;/code&gt; &lt;code&gt;1.0.0&lt;/code&gt;&lt;/li&gt;
+&lt;li&gt;Imaging Report - &lt;code&gt;hl7.fhir.eu.imaging&lt;/code&gt; &lt;code&gt;1.0.0-ballot&lt;/code&gt;&lt;/li&gt;
+&lt;li&gt;Hospital Discharge Report - &lt;code&gt;hl7.fhir.eu.hdr&lt;/code&gt; &lt;code&gt;1.0.0&lt;/code&gt;&lt;/li&gt;
+&lt;li&gt;HL7 Sweden base profiles - &lt;code&gt;hl7se.fhir.base&lt;/code&gt; &lt;code&gt;1.1.0&lt;/code&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;EPS was the main track, while the other four EHDS priority categories were accepted as a bonus and kept second-class on purpose. Across those guides, three different versions of &lt;code&gt;hl7.fhir.eu.base&lt;/code&gt; had to be loaded because of their dependencies - &lt;code&gt;2.0.0-ballot&lt;/code&gt; for imaging, &lt;code&gt;2.0.0&lt;/code&gt; for EPS and &lt;code&gt;2.0.1&lt;/code&gt; for laboratory and HDR - and Matchbox loaded them side by side without complaint.&lt;/p&gt;
+&lt;p&gt;The package list was a plain &lt;code&gt;matchbox.yaml&lt;/code&gt; read once at boot:&lt;/p&gt;
+&lt;div class=&quot;code&quot;&gt;&lt;span class=&quot;code__lang&quot;&gt;yaml&lt;/span&gt;&lt;pre&gt;&lt;code&gt;&lt;span class=&quot;nt&quot;&gt;hapi&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;:&lt;/span&gt;
+&lt;span class=&quot;w&quot;&gt;  &lt;/span&gt;&lt;span class=&quot;nt&quot;&gt;fhir&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;:&lt;/span&gt;
+&lt;span class=&quot;w&quot;&gt;    &lt;/span&gt;&lt;span class=&quot;nt&quot;&gt;implementationguides&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;:&lt;/span&gt;
+&lt;span class=&quot;w&quot;&gt;      &lt;/span&gt;&lt;span class=&quot;nt&quot;&gt;eps&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;:&lt;/span&gt;
+&lt;span class=&quot;w&quot;&gt;        &lt;/span&gt;&lt;span class=&quot;nt&quot;&gt;name&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;:&lt;/span&gt;&lt;span class=&quot;w&quot;&gt; &lt;/span&gt;&lt;span class=&quot;l l-Scalar l-Scalar-Plain&quot;&gt;hl7.fhir.eu.eps&lt;/span&gt;
+&lt;span class=&quot;w&quot;&gt;        &lt;/span&gt;&lt;span class=&quot;nt&quot;&gt;version&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;:&lt;/span&gt;&lt;span class=&quot;w&quot;&gt; &lt;/span&gt;&lt;span class=&quot;l l-Scalar l-Scalar-Plain&quot;&gt;1.0.0-ballot&lt;/span&gt;
+&lt;span class=&quot;w&quot;&gt;      &lt;/span&gt;&lt;span class=&quot;nt&quot;&gt;lab&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;:&lt;/span&gt;
+&lt;span class=&quot;w&quot;&gt;        &lt;/span&gt;&lt;span class=&quot;nt&quot;&gt;name&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;:&lt;/span&gt;&lt;span class=&quot;w&quot;&gt; &lt;/span&gt;&lt;span class=&quot;l l-Scalar l-Scalar-Plain&quot;&gt;hl7.fhir.eu.laboratory&lt;/span&gt;
+&lt;span class=&quot;w&quot;&gt;        &lt;/span&gt;&lt;span class=&quot;nt&quot;&gt;version&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;:&lt;/span&gt;&lt;span class=&quot;w&quot;&gt; &lt;/span&gt;&lt;span class=&quot;l l-Scalar l-Scalar-Plain&quot;&gt;2.1.0&lt;/span&gt;
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+&lt;p&gt;Once dependencies were resolved, Matchbox held roughly 40 packages.&lt;/p&gt;
+&lt;h2 id=&quot;keeping-the-validator-warm&quot;&gt;Keeping the validator warm&lt;/h2&gt;
+&lt;p&gt;The first time Matchbox validates against a guide, it compiles that guide and everything it depends on into a validation engine, which took between 26 and 135 seconds per document type on the event server. Making the first team to submit an imaging report wait that long would have been a poor experience, so Provbana validated once against every document type straight after deploy, and from then on validation took well under a second. The engines did not stay compiled, though - after roughly 75 minutes without use they were dropped again - so a small loop repeated the warm-up every 20 minutes for the whole event.&lt;/p&gt;
+&lt;p&gt;After the event Oliver Egger pointed out that none of this was needed. Matchbox has a setting for exactly this case, &lt;a href=&quot;https://ahdis.github.io/matchbox/reference/configuration/&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;&lt;code&gt;matchbox.fhir.context.igsPreloaded&lt;/code&gt;&lt;/a&gt;, which takes a list of &lt;code&gt;name#version&lt;/code&gt; guides, creates their engines at startup and keeps them in memory:&lt;/p&gt;
+&lt;div class=&quot;code&quot;&gt;&lt;span class=&quot;code__lang&quot;&gt;yaml&lt;/span&gt;&lt;pre&gt;&lt;code&gt;&lt;span class=&quot;nt&quot;&gt;matchbox&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;:&lt;/span&gt;
+&lt;span class=&quot;w&quot;&gt;  &lt;/span&gt;&lt;span class=&quot;nt&quot;&gt;fhir&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;:&lt;/span&gt;
+&lt;span class=&quot;w&quot;&gt;    &lt;/span&gt;&lt;span class=&quot;nt&quot;&gt;context&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;:&lt;/span&gt;
+&lt;span class=&quot;w&quot;&gt;      &lt;/span&gt;&lt;span class=&quot;nt&quot;&gt;igsPreloaded&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;:&lt;/span&gt;
+&lt;span class=&quot;w&quot;&gt;        &lt;/span&gt;&lt;span class=&quot;p p-Indicator&quot;&gt;-&lt;/span&gt;&lt;span class=&quot;w&quot;&gt; &lt;/span&gt;&lt;span class=&quot;l l-Scalar l-Scalar-Plain&quot;&gt;hl7.fhir.eu.eps#1.0.0-ballot&lt;/span&gt;
+&lt;span class=&quot;w&quot;&gt;        &lt;/span&gt;&lt;span class=&quot;p p-Indicator&quot;&gt;-&lt;/span&gt;&lt;span class=&quot;w&quot;&gt; &lt;/span&gt;&lt;span class=&quot;l l-Scalar l-Scalar-Plain&quot;&gt;hl7.fhir.eu.laboratory#2.1.0&lt;/span&gt;
+&lt;span class=&quot;w&quot;&gt;        &lt;/span&gt;&lt;span class=&quot;p p-Indicator&quot;&gt;-&lt;/span&gt;&lt;span class=&quot;w&quot;&gt; &lt;/span&gt;&lt;span class=&quot;l l-Scalar l-Scalar-Plain&quot;&gt;hl7.fhir.eu.mpd#1.0.0&lt;/span&gt;
+&lt;span class=&quot;w&quot;&gt;        &lt;/span&gt;&lt;span class=&quot;p p-Indicator&quot;&gt;-&lt;/span&gt;&lt;span class=&quot;w&quot;&gt; &lt;/span&gt;&lt;span class=&quot;l l-Scalar l-Scalar-Plain&quot;&gt;hl7.fhir.eu.imaging#1.0.0-ballot&lt;/span&gt;
+&lt;span class=&quot;w&quot;&gt;        &lt;/span&gt;&lt;span class=&quot;p p-Indicator&quot;&gt;-&lt;/span&gt;&lt;span class=&quot;w&quot;&gt; &lt;/span&gt;&lt;span class=&quot;l l-Scalar l-Scalar-Plain&quot;&gt;hl7.fhir.eu.hdr#1.0.0&lt;/span&gt;
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+&lt;p&gt;With that in place, startup takes the compile time once and both the deploy-time warm-up and the loop can go.&lt;/p&gt;
+&lt;h2 id=&quot;what-the-validator-caught-in-the-guides&quot;&gt;What the validator caught in the guides&lt;/h2&gt;
+&lt;p&gt;Validating the guides&#x27; own published examples turned up problems in the guides themselves rather than in participant bundles, which is worth knowing if you use them.&lt;/p&gt;
+&lt;p&gt;In &lt;code&gt;hl7.fhir.eu.imaging&lt;/code&gt; &lt;code&gt;1.0.0-ballot&lt;/code&gt;, both published example bundles put the &lt;code&gt;event-basedOn&lt;/code&gt; extension on the &lt;code&gt;Composition&lt;/code&gt;, which the &lt;code&gt;CompositionEuImaging&lt;/code&gt; profile does not allow. Deleting that one extension makes the example validate cleanly, so the profile itself is fine and a correctly built imaging report does pass.&lt;/p&gt;
+&lt;p&gt;We kept &lt;code&gt;hl7.fhir.eu.hdr&lt;/code&gt; out of the platform while it was at &lt;code&gt;0.1.0-ballot&lt;/code&gt;, because it bound &lt;code&gt;Encounter.status&lt;/code&gt; to the R4 codes without a version, which let the R5 CodeSystem from &lt;code&gt;hl7.fhir.uv.xver-r5.r4&lt;/code&gt; shadow them, so the &lt;code&gt;&amp;quot;finished&amp;quot;&lt;/code&gt; value a conformant report carries got a hard error. Release &lt;code&gt;1.0.0&lt;/code&gt; pins the value set to &lt;code&gt;encounter-status|4.0.1&lt;/code&gt;, and with that release all five of its published example bundles validate with no errors.&lt;/p&gt;
+&lt;h2 id=&quot;if-you-run-one-of-these-yourself&quot;&gt;If you run one of these yourself&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Pin the Matchbox image version before the event and test every guide&#x27;s published examples against it.&lt;/li&gt;
+&lt;li&gt;List every guide you validate against in &lt;code&gt;igsPreloaded&lt;/code&gt;, so no participant pays for compiling an engine.&lt;/li&gt;
+&lt;li&gt;Keep validation capacity apart from the rest of the service, and gzip &lt;code&gt;OperationOutcome&lt;/code&gt; responses since they get large.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;links&quot;&gt;Links&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Provbana, open source under the MIT licence: &lt;a href=&quot;https://github.com/vadi2/Provbana&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;github.com/vadi2/Provbana&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;Final results archive: &lt;a href=&quot;https://hackathon2026.vadimperetok.in/&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;hackathon2026.vadimperetok.in&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;Nordic Hackathon 2026: &lt;a href=&quot;https://nordichackathon2026.blogs.dsv.su.se/&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;nordichackathon2026.blogs.dsv.su.se&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;Matchbox: &lt;a href=&quot;https://github.com/ahdis/matchbox&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;github.com/ahdis/matchbox&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;Vadim Peretokin: &lt;a href=&quot;https://vadimperetok.in/&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;vadimperetok.in&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Thanks to ahdis for building and maintaining Matchbox, which made validating all six packages in one place straightforward.&lt;/p&gt;
+</content>
+    <media:content url="https://www.matchbox.health/assets/img/social-card.png" medium="image" type="image/png" width="1200" height="630"/>
+    <media:thumbnail url="https://www.matchbox.health/assets/img/social-card.png" width="1200" height="630"/>
+  </entry>
   <entry>
     <title>Matchbox 5: validation two to four times faster, HAPI FHIR 9 with the latest FHIR core libraries and new validation APIs</title>
     <link rel="alternate" type="text/html" href="https://www.matchbox.health/blog/2026/matchbox-5/"/>
